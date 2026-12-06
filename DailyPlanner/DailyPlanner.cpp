@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <vector>
 #include <string>
+#include <windows.h>
 
 using namespace std;
 
@@ -45,6 +46,7 @@ void showTasks(const vector<Task>& tasks) {
 
 int main() {
 	setlocale(LC_ALL, "Russian");
+	SetConsoleCP(1251);
 
 	vector<Task> tasks;
 	int choice;
