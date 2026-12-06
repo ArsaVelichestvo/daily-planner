@@ -115,6 +115,24 @@ void toggleTaskStatus(vector<Task>& tasks) {
 	}
 }
 
+void deleteTask(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	int taskNum;
+	cout << "Введите номер задачи для удаления: ";
+	cin >> taskNum;
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+		return;
+	}
+
+	tasks.erase(tasks.begin() + (taskNum - 1));
+	cout << "Задача удалена!" << endl;
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 	SetConsoleCP(1251);
