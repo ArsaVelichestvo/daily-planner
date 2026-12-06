@@ -18,6 +18,19 @@ void printMenu() {
 	cout << "Выберите действие: ";
 }
 
+void addTask(vector<Task>& tasks) {
+	Task newTask;
+	cin.ignore();
+	cout << "Введите название задачи: ";
+	getline(cin, newTask.title);
+	cout << "Введите время задачи (например, 14:30): ";
+	getline(cin, newTask.time);
+	newTask.isDone = false;
+
+	tasks.push_back(newTask);
+	cout << "Задача успешно добавлена!" << endl;
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 
@@ -33,7 +46,7 @@ int main() {
 			cout << "До свидания!" << endl;
 			break;
 		} else if (choice == 1) {
-			cout << "[Заглушка: добавление задачи]" << endl;
+			addTask(tasks);
 		} else if (choice == 2) {
 			cout << "[Заглушка: вывод задач]" << endl;
 		}
