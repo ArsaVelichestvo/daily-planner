@@ -1,20 +1,72 @@
-﻿// DailyPlanner.cpp : Этот файл содержит функцию "main". Здесь начинается и заканчивается выполнение программы.
-//
+﻿#include <iostream>
+#include <vector>
+#include <string>
+#include <windows.h>
 
-#include <iostream>
+using namespace std;
 
-int main()
-{
-    std::cout << "Hello World!\n";
+struct Task {
+	string title;
+	string time;
+	bool isDone = false;
+};
+
+void printMenu() {
+	cout << "\n=== Планировщик дня ===" << endl;
+	cout << "1. Добавить задачу" << endl;
+	cout << "2. Показать все задачи" << endl;
+	cout << "0. Выход" << endl;
+	cout << "Выберите действие: ";
 }
 
-// Запуск программы: CTRL+F5 или меню "Отладка" > "Запуск без отладки"
-// Отладка программы: F5 или меню "Отладка" > "Запустить отладку"
+void addTask(vector<Task>& tasks) {
+	Task newTask;
+	cin.ignore();
+	cout << "Введите название задачи: ";
+	getline(cin, newTask.title);
+	cout << "Введите время задачи (например, 14:30): ";
+	getline(cin, newTask.time);
+	newTask.isDone = false;
 
-// Советы по началу работы 
-//   1. В окне обозревателя решений можно добавлять файлы и управлять ими.
-//   2. В окне Team Explorer можно подключиться к системе управления версиями.
-//   3. В окне "Выходные данные" можно просматривать выходные данные сборки и другие сообщения.
-//   4. В окне "Список ошибок" можно просматривать ошибки.
-//   5. Последовательно выберите пункты меню "Проект" > "Добавить новый элемент", чтобы создать файлы кода, или "Проект" > "Добавить существующий элемент", чтобы добавить в проект существующие файлы кода.
-//   6. Чтобы снова открыть этот проект позже, выберите пункты меню "Файл" > "Открыть" > "Проект" и выберите SLN-файл.
+	tasks.push_back(newTask);
+	cout << "Задача успешно добавлена!" << endl;
+}
+
+void showTasks(const vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	cout << "\n--- Ваши задачи ---" << endl;
+	for (size_t i = 0; i < tasks.size(); ++i) {
+		string status = tasks[i].isDone ? "[X]" : "[ ]";
+		cout << i + 1 << ". " << status << " [" << tasks[i].time << "] " << tasks[i].title << endl;
+	}
+}
+
+int main() {
+	setlocale(LC_ALL, "Russian");
+	SetConsoleCP(1251);
+
+	vector<Task> tasks;
+	int choice;
+
+	while (true) {
+		printMenu();
+		cin >> choice;
+	
+
+		if (choice == 0) {
+			cout << "До свидания!" << endl;
+			break;
+		} else if (choice == 1) {
+			addTask(tasks);
+		} else if (choice == 2) {
+			showTasks(tasks);
+		}
+		else {
+			cout << "Неверный пункт меню" << endl;
+		}
+	}
+	return 0;
+}
