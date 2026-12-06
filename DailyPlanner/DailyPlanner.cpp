@@ -20,7 +20,10 @@ struct Task {
 void printMenu() {
 	cout << "\n=== Планировщик дня ===" << endl;
 	cout << "1. Добавить задачу" << endl;
-	cout << "2. Показать все задачи" << endl;
+	cout << "2. Добавить подзадачу" << endl;
+	cout << "3. Показать все задачи" << endl;
+	cout << "4. Отметить задачу выполненной" << endl;
+	cout << "5. Удалить задачу" << endl;
 	cout << "0. Выход" << endl;
 	cout << "Выберите действие: ";
 }
@@ -148,10 +151,21 @@ int main() {
 		if (choice == 0) {
 			cout << "До свидания!" << endl;
 			break;
-		} else if (choice == 1) {
+		} 
+		else if (choice == 1) {
 			addTask(tasks);
-		} else if (choice == 2) {
+		} 
+		else if (choice == 2) {
+			addSubtask(tasks);
+		}
+		else if (choice == 3) {
 			showTasks(tasks);
+		}
+		else if (choice == 4) {
+			toggleTaskStatus(tasks);
+		}
+		else if (choice == 5) {
+			deleteTask(tasks);
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
