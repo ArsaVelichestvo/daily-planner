@@ -146,6 +146,13 @@ int main() {
 	while (true) {
 		printMenu();
 		cin >> choice;
+
+		if (cin.fail()) {
+			cin.clear();
+			cin.ignore(10000, '\n');
+			cout << "Ошибка: введите число из меню!" << endl;
+			continue;
+		}
 	
 
 		if (choice == 0) {
