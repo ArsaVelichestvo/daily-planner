@@ -31,6 +31,18 @@ void addTask(vector<Task>& tasks) {
 	cout << "Задача успешно добавлена!" << endl;
 }
 
+void showTasks(const vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	cout << "\n--- Ваши задачи ---" << endl;
+	for (size_t i = 0; i < tasks.size(); ++i) {
+		string status = tasks[i].isDone ? "[X]" : "[ ]";
+		cout << i + 1 << ". " << status << " [" << tasks[i].time << "] " << tasks[i].title << endl;
+	}
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 
@@ -48,7 +60,7 @@ int main() {
 		} else if (choice == 1) {
 			addTask(tasks);
 		} else if (choice == 2) {
-			cout << "[Заглушка: вывод задач]" << endl;
+			showTasks(tasks);
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
