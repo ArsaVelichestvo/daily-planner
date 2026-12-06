@@ -47,6 +47,11 @@ void showTasks(const vector<Task>& tasks) {
 	for (size_t i = 0; i < tasks.size(); ++i) {
 		string status = tasks[i].isDone ? "[X]" : "[ ]";
 		cout << i + 1 << ". " << status << " [" << tasks[i].time << "] " << tasks[i].title << endl;
+
+		for (size_t j = 0; j < tasks[i].subtasks.size(); ++j) {
+			string subStatus = tasks[i].subtasks[j].isDone ? "[X]" : "[ ]";
+			cout << "  -> " << i + 1 << "." << j + 1 << " " << subStatus << " " << tasks[i].subtasks[j].title << endl;
+		}
 	}
 }
 
