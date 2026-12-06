@@ -50,6 +50,30 @@ void showTasks(const vector<Task>& tasks) {
 	}
 }
 
+void addSubtask(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Сначала создайте хотя бы одну задачу!" << endl;
+		return;
+	}
+
+	int taskNum;
+	cout << "Введите номер задачи для добавления подзадачи: ";
+	cin >> taskNum;
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+		return;
+	}
+
+	Subtask newSub;
+	cin.ignore();
+	cout << "Введите название подзадачи: ";
+	getline(cin, newSub.title);
+
+	tasks[taskNum - 1].subtasks.push_back(newSub);
+	cout << "Подзадача успешно добавлена!" << endl;
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 	SetConsoleCP(1251);
