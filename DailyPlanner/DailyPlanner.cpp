@@ -5,10 +5,16 @@
 
 using namespace std;
 
+struct Subtask {
+	string title;
+	bool isDone = false;
+};
+
 struct Task {
 	string title;
 	string time;
 	bool isDone = false;
+	vector<Subtask> subtasks;
 };
 
 void printMenu() {
