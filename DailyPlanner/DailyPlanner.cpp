@@ -79,6 +79,42 @@ void addSubtask(vector<Task>& tasks) {
 	cout << "Подзадача успешно добавлена!" << endl;
 }
 
+void toggleTaskStatus(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	int taskNum;
+	cout << "Введтие номер задач: ";
+	cin >> taskNum;
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+	}
+	Task& selected = tasks[taskNum - 1];
+	if (selected.subtasks.empty()) {
+		selected.isDone = !selected.isDone;
+		cout << "Статус задачи изменён!" << endl;
+	}
+	else {
+		int subNum;
+		cout << "Введите номер подзадачи (или 0, чтобы отметить всю задачу): ";
+		cin >> subNum;
+
+		if (subNum == 0) {
+			selected.isDone = !selected.isDone;
+			cout << "Статус задачи изменён!" << endl;
+		}
+		else if (subNum >= 1 && subNum <= static_cast<int>(selected.subtasks.size())) {
+			selected.subtasks[subNum - 1].isDone = !selected.subtasks[subNum - 1].isDone;
+			cout << "Статус задачи изменён!" << endl;
+		}
+		else {
+			cout << "Неверный номер подзадачи!" << endl;
+		}
+	}
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 	SetConsoleCP(1251);
