@@ -22,7 +22,7 @@ void printMenu() {
 	cout << "1. Добавить задачу" << endl;
 	cout << "2. Добавить подзадачу" << endl;
 	cout << "3. Показать все задачи" << endl;
-	cout << "4. Отметить задачу выполненной" << endl;
+	cout << "4. Изменить статус задачи/подзадачи" << endl;
 	cout << "5. Удалить задачу" << endl;
 	cout << "0. Выход" << endl;
 	cout << "Выберите действие: ";
@@ -88,11 +88,12 @@ void toggleTaskStatus(vector<Task>& tasks) {
 		return;
 	}
 	int taskNum;
-	cout << "Введтие номер задач: ";
+	cout << "Введтие номер задачи: ";
 	cin >> taskNum;
 
 	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
 		cout << "Неверный номер задачи!" << endl;
+		return;
 	}
 	Task& selected = tasks[taskNum - 1];
 	if (selected.subtasks.empty()) {
