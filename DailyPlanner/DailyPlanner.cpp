@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <windows.h>
+#include <cctype>
 
 using namespace std;
 
@@ -28,14 +29,32 @@ void printMenu() {
 	cout << "Выберите действие: ";
 }
 
+bool isValidTime(const string& t) {
+	if (t.length() != 5 || t[2] != ':') {
+		return false;
+	}
+	if (!isdigit(t[0]) || !isdigit(t[1]) || !isdigit(t[3]) || !isdigit(t[4])) {
+		return false;
+	}
+	int hours = (t[0] - '0') * 10 + (t[1] - '0');
+	int minutes = (t[3] - '0') * 10 + (t[4] - '0');
+
+	return (hours >= 0 && hours <= 23) && (minutes >= 0 && minutes <= 59);
+}
+
 void addTask(vector<Task>& tasks) {
 	Task newTask;
 	cin.ignore();
 	cout << "Введите название задачи: ";
 	getline(cin, newTask.title);
-	cout << "Введите время задачи (например, 14:30): ";
-	getline(cin, newTask.time);
-	newTask.isDone = false;
+	while (true) {
+		cout << "Введите время (ЧЧ:ММ, например 14:30): ";
+		getline(cin, newTask.time);
+		if (isValidTime(newTask.time)) {
+			break;
+		}
+		cout << "Ошибка! Введите корректное время в формате ЧЧ:ММ (от 00:00 до 23:59)." << endl;
+	}
 
 	tasks.push_back(newTask);
 	cout << "Задача успешно добавлена!" << endl;
