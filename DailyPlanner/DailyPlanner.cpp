@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <cctype>
 #include <fstream>
+#include <algorithm>
 
 using namespace std;
 
@@ -26,6 +27,7 @@ void printMenu() {
 	cout << "3. Показать все задачи" << endl;
 	cout << "4. Изменить статус задачи/подзадачи" << endl;
 	cout << "5. Удалить задачу/подзадачу" << endl;
+	cout << "6. Статистика за день" << endl;
 	cout << "0. Выход" << endl;
 }
 
@@ -42,6 +44,12 @@ bool isValidTime(const string& t) {
 	return (hours >= 0 && hours <= 23) && (minutes >= 0 && minutes <= 59);
 }
 
+void sortTasksByTime(vector<Task>& tasks) {
+	sort(tasks.begin(), tasks.end(), [](const Task& a, const Task& b) {
+		return a.time < b.time;
+		});
+}
+
 void addTask(vector<Task>& tasks) {
 	Task newTask;
 	cout << "Введите название задачи: ";
@@ -56,6 +64,7 @@ void addTask(vector<Task>& tasks) {
 	}
 
 	tasks.push_back(newTask);
+	sortTasksByTime(tasks);
 	cout << "Задача успешно добавлена!" << endl;
 }
 
@@ -130,6 +139,7 @@ void loadTasks(vector<Task>& tasks, const string& filename = "tasks.txt") {
 		}
 		tasks.push_back(t);
 	}
+	sortTasksByTime(tasks);
 	inFile.close();
 }
 
@@ -238,6 +248,38 @@ void deleteTask(vector<Task>& tasks) {
 	}
 }
 
+void showStats(const vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст — статистика недоступна." << endl;
+		return;
+	}
+
+	int totalTasks = static_cast<int>(tasks.size());
+	int doneTasks = 0;
+	int totalSubs = 0;
+	int doneSubs = 0;
+
+	for (size_t i = 0; i < tasks.size(); ++i) {
+		if (tasks[i].isDone) {
+			doneTasks++;
+		}
+		for (size_t j = 0; j < tasks[i].subtasks.size(); ++j) {
+			totalSubs++;
+			if (tasks[i].subtasks[j].isDone) {
+				doneSubs++;
+			}
+		}
+	}
+
+	int percent = (doneTasks * 100) / totalTasks;
+	cout << "\n--- Статистика за день ---" << endl;
+	cout << "Главных задач выполнено: " << doneTasks << " из " << totalTasks << " (" << percent << "%)" << endl;
+	if (totalSubs > 0) {
+		int subPercent = (doneSubs * 100) / totalSubs;
+		cout << "Подзадач выполнено: " << doneSubs << " из " << totalSubs << " (" << subPercent << "%)" << endl;
+	}
+}
+
 int main() {
 	setlocale(LC_ALL, "Russian");
 	SetConsoleCP(1251);
@@ -272,6 +314,9 @@ int main() {
 		else if (choice == 5) {
 			deleteTask(tasks);
 			saveTasks(tasks);
+		}
+		else if (choice == 6) {
+			showStats(tasks); 
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
