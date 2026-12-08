@@ -2,31 +2,57 @@
 #include <vector>
 #include <string>
 #include <windows.h>
+#include <cctype>
 
 using namespace std;
+
+struct Subtask {
+	string title;
+	bool isDone = false;
+};
 
 struct Task {
 	string title;
 	string time;
 	bool isDone = false;
+	vector<Subtask> subtasks;
 };
 
 void printMenu() {
 	cout << "\n=== Планировщик дня ===" << endl;
 	cout << "1. Добавить задачу" << endl;
-	cout << "2. Показать все задачи" << endl;
+	cout << "2. Добавить подзадачу" << endl;
+	cout << "3. Показать все задачи" << endl;
+	cout << "4. Изменить статус задачи/подзадачи" << endl;
+	cout << "5. Удалить задачу/подзадачу" << endl;
 	cout << "0. Выход" << endl;
-	cout << "Выберите действие: ";
+}
+
+bool isValidTime(const string& t) {
+	if (t.length() != 5 || t[2] != ':') {
+		return false;
+	}
+	if (!isdigit(t[0]) || !isdigit(t[1]) || !isdigit(t[3]) || !isdigit(t[4])) {
+		return false;
+	}
+	int hours = (t[0] - '0') * 10 + (t[1] - '0');
+	int minutes = (t[3] - '0') * 10 + (t[4] - '0');
+
+	return (hours >= 0 && hours <= 23) && (minutes >= 0 && minutes <= 59);
 }
 
 void addTask(vector<Task>& tasks) {
 	Task newTask;
-	cin.ignore();
 	cout << "Введите название задачи: ";
 	getline(cin, newTask.title);
-	cout << "Введите время задачи (например, 14:30): ";
-	getline(cin, newTask.time);
-	newTask.isDone = false;
+	while (true) {
+		cout << "Введите время (ЧЧ:ММ, например 14:30): ";
+		getline(cin, newTask.time);
+		if (isValidTime(newTask.time)) {
+			break;
+		}
+		cout << "Ошибка! Введите корректное время в формате ЧЧ:ММ (от 00:00 до 23:59)." << endl;
+	}
 
 	tasks.push_back(newTask);
 	cout << "Задача успешно добавлена!" << endl;
@@ -41,6 +67,116 @@ void showTasks(const vector<Task>& tasks) {
 	for (size_t i = 0; i < tasks.size(); ++i) {
 		string status = tasks[i].isDone ? "[X]" : "[ ]";
 		cout << i + 1 << ". " << status << " [" << tasks[i].time << "] " << tasks[i].title << endl;
+
+		for (size_t j = 0; j < tasks[i].subtasks.size(); ++j) {
+			string subStatus = tasks[i].subtasks[j].isDone ? "[X]" : "[ ]";
+			cout << "  -> " << i + 1 << "." << j + 1 << " " << subStatus << " " << tasks[i].subtasks[j].title << endl;
+		}
+	}
+}
+
+int readInt(const string& prompt) {
+	int value;
+	while (true) {
+		cout << prompt;
+		cin >> value;
+
+		if (!cin.fail() && cin.peek() == '\n') {
+			cin.ignore();
+			return value;
+		}
+
+		cin.clear();
+		cin.ignore(10000, '\n');
+		cout << "Ошибка! Введите целое число без точек и букв." << endl;
+	}
+}
+
+void addSubtask(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Сначала создайте хотя бы одну задачу!" << endl;
+		return;
+	}
+
+	int taskNum = readInt("Введите номер задачи для добавления подзадачи: ");
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+		return;
+	}
+
+	Subtask newSub;
+	cout << "Введите название подзадачи: ";
+	getline(cin, newSub.title);
+
+	tasks[taskNum - 1].subtasks.push_back(newSub);
+	cout << "Подзадача успешно добавлена!" << endl;
+}
+
+void toggleTaskStatus(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	int taskNum = readInt("Введите номер задачи: ");
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+		return;
+	}
+	Task& selected = tasks[static_cast<size_t>(taskNum - 1)];
+	if (selected.subtasks.empty()) {
+		selected.isDone = !selected.isDone;
+		cout << "Статус задачи изменён!" << endl;
+	}
+	else {
+		int subNum = readInt("Введите порядковый номер подзадачи (например, 1 для 1.1; или 0, чтобы отметить всю задачу): ");
+
+		if (subNum == 0) {
+			selected.isDone = !selected.isDone;
+			cout << "Статус задачи изменён!" << endl;
+		}
+		else if (subNum >= 1 && subNum <= static_cast<int>(selected.subtasks.size())) {
+			selected.subtasks[subNum - 1].isDone = !selected.subtasks[subNum - 1].isDone;
+			cout << "Статус задачи изменён!" << endl;
+		}
+		else {
+			cout << "Неверный номер подзадачи!" << endl;
+		}
+	}
+}
+
+void deleteTask(vector<Task>& tasks) {
+	if (tasks.empty()) {
+		cout << "Список задач пуст." << endl;
+		return;
+	}
+	int taskNum = readInt("Введите номер задачи: ");
+
+	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
+		cout << "Неверный номер задачи!" << endl;
+		return;
+	}
+
+	Task& selected = tasks[static_cast<size_t>(taskNum - 1)];
+	if (selected.subtasks.empty()) {
+		tasks.erase(tasks.begin() + static_cast<size_t>(taskNum - 1));
+		cout << "Задача удалена!" << endl;
+	}
+	else {
+		int subNum = readInt("Введите порядковый номер подзадачи (например, 1 для 1.1; или 0, чтобы удалить всю задачу): ");
+
+		if (subNum == 0) {
+			tasks.erase(tasks.begin() + static_cast<size_t>(taskNum - 1));
+			cout << "Задача целиком удалена!" << endl;
+		}
+		else if (subNum >= 1 && subNum <= static_cast<int>(selected.subtasks.size())) {
+			selected.subtasks.erase(selected.subtasks.begin() + static_cast<size_t>(subNum - 1));
+			cout << "Подзадача удалена!" << endl;
+		}
+		else {
+			cout << "Неверный номер подзадачи!" << endl;
+		}
 	}
 }
 
@@ -49,20 +185,29 @@ int main() {
 	SetConsoleCP(1251);
 
 	vector<Task> tasks;
-	int choice;
 
 	while (true) {
 		printMenu();
-		cin >> choice;
-	
+		int choice = readInt("Выберите действие: ");
 
 		if (choice == 0) {
 			cout << "До свидания!" << endl;
 			break;
-		} else if (choice == 1) {
+		} 
+		else if (choice == 1) {
 			addTask(tasks);
-		} else if (choice == 2) {
+		} 
+		else if (choice == 2) {
+			addSubtask(tasks);
+		}
+		else if (choice == 3) {
 			showTasks(tasks);
+		}
+		else if (choice == 4) {
+			toggleTaskStatus(tasks);
+		}
+		else if (choice == 5) {
+			deleteTask(tasks);
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
