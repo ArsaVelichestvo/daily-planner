@@ -26,7 +26,6 @@ void printMenu() {
 	cout << "4. Изменить статус задачи/подзадачи" << endl;
 	cout << "5. Удалить задачу/подзадачу" << endl;
 	cout << "0. Выход" << endl;
-	cout << "Выберите действие: ";
 }
 
 bool isValidTime(const string& t) {
@@ -44,7 +43,6 @@ bool isValidTime(const string& t) {
 
 void addTask(vector<Task>& tasks) {
 	Task newTask;
-	cin.ignore();
 	cout << "Введите название задачи: ";
 	getline(cin, newTask.title);
 	while (true) {
@@ -100,9 +98,7 @@ void addSubtask(vector<Task>& tasks) {
 		return;
 	}
 
-	int taskNum;
-	cout << "Введите номер задачи для добавления подзадачи: ";
-	cin >> taskNum;
+	int taskNum = readInt("Введите номер задачи для добавления подзадачи: ");
 
 	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
 		cout << "Неверный номер задачи!" << endl;
@@ -110,7 +106,6 @@ void addSubtask(vector<Task>& tasks) {
 	}
 
 	Subtask newSub;
-	cin.ignore();
 	cout << "Введите название подзадачи: ";
 	getline(cin, newSub.title);
 
@@ -123,23 +118,19 @@ void toggleTaskStatus(vector<Task>& tasks) {
 		cout << "Список задач пуст." << endl;
 		return;
 	}
-	int taskNum;
-	cout << "Введтие номер задачи: ";
-	cin >> taskNum;
+	int taskNum = readInt("Введите номер задачи: ");
 
 	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
 		cout << "Неверный номер задачи!" << endl;
 		return;
 	}
-	Task& selected = tasks[taskNum - 1];
+	Task& selected = tasks[static_cast<size_t>(taskNum - 1)];
 	if (selected.subtasks.empty()) {
 		selected.isDone = !selected.isDone;
 		cout << "Статус задачи изменён!" << endl;
 	}
 	else {
-		int subNum;
-		cout << "Введите номер подзадачи (или 0, чтобы отметить всю задачу): ";
-		cin >> subNum;
+		int subNum = readInt("Введите порядковый номер подзадачи (например, 1 для 1.1; или 0, чтобы отметить всю задачу): ");
 
 		if (subNum == 0) {
 			selected.isDone = !selected.isDone;
@@ -160,9 +151,7 @@ void deleteTask(vector<Task>& tasks) {
 		cout << "Список задач пуст." << endl;
 		return;
 	}
-	int taskNum;
-	cout << "Введите номер задачи: ";
-	cin >> taskNum;
+	int taskNum = readInt("Введите номер задачи: ");
 
 	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
 		cout << "Неверный номер задачи!" << endl;
@@ -175,9 +164,7 @@ void deleteTask(vector<Task>& tasks) {
 		cout << "Задача удалена!" << endl;
 	}
 	else {
-		int subNum;
-		cout << "Введите номер подзадачи для удаления (или 0, чтобы удалить всю задачу): ";
-		cin >> subNum;
+		int subNum = readInt("Введите порядковый номер подзадачи (например, 1 для 1.1; или 0, чтобы удалить всю задачу): ");
 
 		if (subNum == 0) {
 			tasks.erase(tasks.begin() + static_cast<size_t>(taskNum - 1));
@@ -198,19 +185,10 @@ int main() {
 	SetConsoleCP(1251);
 
 	vector<Task> tasks;
-	int choice;
 
 	while (true) {
 		printMenu();
-		cin >> choice;
-
-		if (cin.fail()) {
-			cin.clear();
-			cin.ignore(10000, '\n');
-			cout << "Ошибка: введите число из меню!" << endl;
-			continue;
-		}
-	
+		int choice = readInt("Выберите действие: ");
 
 		if (choice == 0) {
 			cout << "До свидания!" << endl;
