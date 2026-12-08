@@ -98,6 +98,41 @@ void saveTasks(const vector<Task>& tasks, const string& filename = "tasks.txt") 
 	outFile.close();
 }
 
+void loadTasks(vector<Task>& tasks, const string& filename = "tasks.txt") {
+	ifstream inFile(filename);
+	if (!inFile.is_open()) {
+		return;
+	}
+
+	tasks.clear();
+	size_t taskCount = 0;
+	if (!(inFile >> taskCount)) {
+		return;
+	}
+	inFile.ignore();
+
+	for (size_t i = 0; i < taskCount; ++i) {
+		Task t;
+		getline(inFile, t.title);
+		getline(inFile, t.time);
+		inFile >> t.isDone;
+
+		size_t subCount = 0;
+		inFile >> subCount;
+		inFile.ignore();
+
+		for (size_t j = 0; j < subCount; ++j) {
+			Subtask sub;
+			getline(inFile, sub.title);
+			inFile >> sub.isDone;
+			inFile.ignore();
+			t.subtasks.push_back(sub);
+		}
+		tasks.push_back(t);
+	}
+	inFile.close();
+}
+
 int readInt(const string& prompt) {
 	int value;
 	while (true) {
