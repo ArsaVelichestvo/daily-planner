@@ -3,6 +3,7 @@
 #include <string>
 #include <windows.h>
 #include <cctype>
+#include <fstream>
 
 using namespace std;
 
@@ -73,6 +74,63 @@ void showTasks(const vector<Task>& tasks) {
 			cout << "  -> " << i + 1 << "." << j + 1 << " " << subStatus << " " << tasks[i].subtasks[j].title << endl;
 		}
 	}
+}
+
+void saveTasks(const vector<Task>& tasks, const string& filename = "tasks.txt") {
+	ofstream outFile(filename);
+	if (!outFile.is_open()) {
+		cout << "Ошибка: не удалось открыть файл для сохранения!" << endl;
+		return;
+	}
+
+	outFile << tasks.size() << endl;
+	for (size_t i = 0; i < tasks.size(); ++i) {
+		outFile << tasks[i].title << endl;
+		outFile << tasks[i].time << endl;
+		outFile << tasks[i].isDone << endl;
+		outFile << tasks[i].subtasks.size() << endl;
+
+		for (size_t j = 0; j < tasks[i].subtasks.size(); ++j) {
+			outFile << tasks[i].subtasks[j].title << endl;
+			outFile << tasks[i].subtasks[j].isDone << endl;
+		}
+	}
+	outFile.close();
+}
+
+void loadTasks(vector<Task>& tasks, const string& filename = "tasks.txt") {
+	ifstream inFile(filename);
+	if (!inFile.is_open()) {
+		return;
+	}
+
+	tasks.clear();
+	size_t taskCount = 0;
+	if (!(inFile >> taskCount)) {
+		return;
+	}
+	inFile.ignore();
+
+	for (size_t i = 0; i < taskCount; ++i) {
+		Task t;
+		getline(inFile, t.title);
+		getline(inFile, t.time);
+		inFile >> t.isDone;
+
+		size_t subCount = 0;
+		inFile >> subCount;
+		inFile.ignore();
+
+		for (size_t j = 0; j < subCount; ++j) {
+			Subtask sub;
+			getline(inFile, sub.title);
+			inFile >> sub.isDone;
+			inFile.ignore();
+			t.subtasks.push_back(sub);
+		}
+		tasks.push_back(t);
+	}
+	inFile.close();
 }
 
 int readInt(const string& prompt) {
@@ -185,29 +243,35 @@ int main() {
 	SetConsoleCP(1251);
 
 	vector<Task> tasks;
+	loadTasks(tasks);
 
 	while (true) {
 		printMenu();
 		int choice = readInt("Выберите действие: ");
 
 		if (choice == 0) {
-			cout << "До свидания!" << endl;
+			saveTasks(tasks);
+			cout << "Данные сохранены. До свидания!" << endl;
 			break;
 		} 
 		else if (choice == 1) {
 			addTask(tasks);
+			saveTasks(tasks);
 		} 
 		else if (choice == 2) {
 			addSubtask(tasks);
+			saveTasks(tasks);
 		}
 		else if (choice == 3) {
 			showTasks(tasks);
 		}
 		else if (choice == 4) {
 			toggleTaskStatus(tasks);
+			saveTasks(tasks);
 		}
 		else if (choice == 5) {
 			deleteTask(tasks);
+			saveTasks(tasks);
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
