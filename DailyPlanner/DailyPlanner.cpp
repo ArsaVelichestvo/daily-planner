@@ -3,6 +3,7 @@
 #include <string>
 #include <windows.h>
 #include <cctype>
+#include <fstream>
 
 using namespace std;
 
@@ -73,6 +74,28 @@ void showTasks(const vector<Task>& tasks) {
 			cout << "  -> " << i + 1 << "." << j + 1 << " " << subStatus << " " << tasks[i].subtasks[j].title << endl;
 		}
 	}
+}
+
+void saveTasks(const vector<Task>& tasks, const string& filename = "tasks.txt") {
+	ofstream outFile(filename);
+	if (!outFile.is_open()) {
+		cout << "Ошибка: не удалось открыть файл для сохранения!" << endl;
+		return;
+	}
+
+	outFile << tasks.size() << endl;
+	for (size_t i = 0; i < tasks.size(); ++i) {
+		outFile << tasks[i].title << endl;
+		outFile << tasks[i].time << endl;
+		outFile << tasks[i].isDone << endl;
+		outFile << tasks[i].subtasks.size() << endl;
+
+		for (size_t j = 0; j < tasks[i].subtasks.size(); ++j) {
+			outFile << tasks[i].subtasks[j].title << endl;
+			outFile << tasks[i].subtasks[j].isDone << endl;
+		}
+	}
+	outFile.close();
 }
 
 int readInt(const string& prompt) {
