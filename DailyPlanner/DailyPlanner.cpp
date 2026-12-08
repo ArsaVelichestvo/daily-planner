@@ -243,29 +243,35 @@ int main() {
 	SetConsoleCP(1251);
 
 	vector<Task> tasks;
+	loadTasks(tasks);
 
 	while (true) {
 		printMenu();
 		int choice = readInt("Выберите действие: ");
 
 		if (choice == 0) {
-			cout << "До свидания!" << endl;
+			saveTasks(tasks);
+			cout << "Данные сохранены. До свидания!" << endl;
 			break;
 		} 
 		else if (choice == 1) {
 			addTask(tasks);
+			saveTasks(tasks);
 		} 
 		else if (choice == 2) {
 			addSubtask(tasks);
+			saveTasks(tasks);
 		}
 		else if (choice == 3) {
 			showTasks(tasks);
 		}
 		else if (choice == 4) {
 			toggleTaskStatus(tasks);
+			saveTasks(tasks);
 		}
 		else if (choice == 5) {
 			deleteTask(tasks);
+			saveTasks(tasks);
 		}
 		else {
 			cout << "Неверный пункт меню" << endl;
