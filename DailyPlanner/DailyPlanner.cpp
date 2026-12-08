@@ -24,7 +24,7 @@ void printMenu() {
 	cout << "2. Добавить подзадачу" << endl;
 	cout << "3. Показать все задачи" << endl;
 	cout << "4. Изменить статус задачи/подзадачи" << endl;
-	cout << "5. Удалить задачу" << endl;
+	cout << "5. Удалить задачу/подзадачу" << endl;
 	cout << "0. Выход" << endl;
 	cout << "Выберите действие: ";
 }
@@ -144,7 +144,7 @@ void deleteTask(vector<Task>& tasks) {
 		return;
 	}
 	int taskNum;
-	cout << "Введите номер задачи для удаления: ";
+	cout << "Введите номер задачи: ";
 	cin >> taskNum;
 
 	if (taskNum < 1 || taskNum > static_cast<int>(tasks.size())) {
@@ -152,8 +152,28 @@ void deleteTask(vector<Task>& tasks) {
 		return;
 	}
 
-	tasks.erase(tasks.begin() + (taskNum - 1));
-	cout << "Задача удалена!" << endl;
+	Task& selected = tasks[static_cast<size_t>(taskNum - 1)];
+	if (selected.subtasks.empty()) {
+		tasks.erase(tasks.begin() + static_cast<size_t>(taskNum - 1));
+		cout << "Задача удалена!" << endl;
+	}
+	else {
+		int subNum;
+		cout << "Введите номер подзадачи для удаления (или 0, чтобы удалить всю задачу): ";
+		cin >> subNum;
+
+		if (subNum == 0) {
+			tasks.erase(tasks.begin() + static_cast<size_t>(taskNum - 1));
+			cout << "Задача целиком удалена!" << endl;
+		}
+		else if (subNum >= 1 && subNum <= static_cast<int>(selected.subtasks.size())) {
+			selected.subtasks.erase(selected.subtasks.begin() + static_cast<size_t>(subNum - 1));
+			cout << "Подзадача удалена!" << endl;
+		}
+		else {
+			cout << "Неверный номер подзадачи!" << endl;
+		}
+	}
 }
 
 int main() {
