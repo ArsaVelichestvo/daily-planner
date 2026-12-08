@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <cctype>
 #include <fstream>
+#include <algorithm>
 
 using namespace std;
 
@@ -42,6 +43,12 @@ bool isValidTime(const string& t) {
 	return (hours >= 0 && hours <= 23) && (minutes >= 0 && minutes <= 59);
 }
 
+void sortTasksByTime(vector<Task>& tasks) {
+	sort(tasks.begin(), tasks.end(), [](const Task& a, const Task& b) {
+		return a.time < b.time;
+		});
+}
+
 void addTask(vector<Task>& tasks) {
 	Task newTask;
 	cout << "Введите название задачи: ";
@@ -56,8 +63,11 @@ void addTask(vector<Task>& tasks) {
 	}
 
 	tasks.push_back(newTask);
+	sortTasksByTime(tasks);
 	cout << "Задача успешно добавлена!" << endl;
 }
+
+
 
 void showTasks(const vector<Task>& tasks) {
 	if (tasks.empty()) {
@@ -130,6 +140,7 @@ void loadTasks(vector<Task>& tasks, const string& filename = "tasks.txt") {
 		}
 		tasks.push_back(t);
 	}
+	sortTasksByTime(tasks);
 	inFile.close();
 }
 
