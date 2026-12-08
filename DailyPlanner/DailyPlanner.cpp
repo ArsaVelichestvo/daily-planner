@@ -77,6 +77,23 @@ void showTasks(const vector<Task>& tasks) {
 	}
 }
 
+int readInt(const string& prompt) {
+	int value;
+	while (true) {
+		cout << prompt;
+		cin >> value;
+
+		if (!cin.fail() && cin.peek() == '\n') {
+			cin.ignore();
+			return value;
+		}
+
+		cin.clear();
+		cin.ignore(10000, '\n');
+		cout << "Ошибка! Введите целое число без точек и букв." << endl;
+	}
+}
+
 void addSubtask(vector<Task>& tasks) {
 	if (tasks.empty()) {
 		cout << "Сначала создайте хотя бы одну задачу!" << endl;
